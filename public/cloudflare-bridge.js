@@ -4,9 +4,9 @@
 (() => {
   'use strict';
   const ALLOW = Object.freeze({
-    prospects:['nom_sponsor','statut','commentaire','date_maj','montant','referent','projet_cible','odj','lien_crm'],
-    projets:['nom_projet','priorite','referent','montant_cible','date_projet','partenaire_cible','site','campagne_crm','commentaires','slides','finance','odj','actif'],
-    partenariats:['source_key','partenaire','raison_sociale','type_partenariat','statut_convention','signature_statut','date_signature','date_debut','date_fin','duree_texte','renouvellement_texte','preavis_texte','objet','expertise','exclusif','perimetre_exclusivite','dispositifs','programmes','representant','referent_interne','secteur','source_referent','montants','facturation_texte','paiement_texte','resume_operationnel','droits_partenaire','obligations_partenaire','points_vigilance','source_fichiers','source_reference','clauses_source','niveau_confiance','notes_internes'],
+    prospects:['nom_sponsor','statut','commentaire','date_maj','montant','referent','projet_cible','odj','lien_crm','cluster','prochaine_action','prochaine_action_date'],
+    projets:['nom_projet','priorite','referent','montant_cible','date_projet','partenaire_cible','site','campagne_crm','commentaires','slides','finance','odj','actif','cluster'],
+    partenariats:['source_key','partenaire','raison_sociale','type_partenariat','statut_convention','signature_statut','date_signature','date_debut','date_fin','duree_texte','renouvellement_texte','preavis_texte','objet','expertise','exclusif','perimetre_exclusivite','dispositifs','programmes','representant','referent_interne','secteur','source_referent','montants','facturation_texte','paiement_texte','resume_operationnel','droits_partenaire','obligations_partenaire','points_vigilance','source_fichiers','source_reference','clauses_source','niveau_confiance','notes_internes','cluster'],
     engagements_partenariat:['partie','service_code','categorie','titre','description','quantite_cible','unite','frequence','echeance','obligatoire','priorite','statut','progression','responsable','preuve','commentaire_suivi','source_reference','classification','dispositifs'],
     actions_pilotage_partenariat:['engagement_id','service_code','type_action','titre','description','echeance','frequence','priorite','statut','progression','responsable','preuve_attendue','preuve','commentaire_suivi','origine','ordre','date_planification','heure_planification','duree_minutes','lieu','notes_calendrier'],
     realisations_engagement_partenariat:['date_prevue','date_realisation','quantite','statut','commentaire','preuve']
@@ -239,9 +239,20 @@
     const arg=options.body&&typeof options.body==='string'?JSON.parse(options.body):{};
     switch(path){
       case '/api/auth/status': return status();
+      case '/api/account/profile': {if(!sess?.access_token)throw Error('Connexion requise');const r=await http(`${config.supabase_url}/auth/v1/user`,{},true);return {email:r.email,full_name:r.user_metadata?.full_name||''};}
+      case '/api/account/update': {if(!sess?.access_token)throw Error('Connexion requise');const changes={};if(arg.full_name!==undefined)changes.data={full_name:String(arg.full_name).trim().slice(0,120)};if(arg.password){if(String(arg.password).length<8)throw Error('Mot de passe : 8 caractères minimum');changes.password=arg.password;}if(!Object.keys(changes).length)throw Error('Aucune modification');const r=await http(`${config.supabase_url}/auth/v1/user`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(changes)},true);sess.user=r;return {ok:true,email:r.email,full_name:r.user_metadata?.full_name||''};}
+
       case '/api/auth/login': return login(arg.email,arg.password);
       case '/api/auth/logout': return logout();
       case '/api/data': if(!sess)throw Error('Connexion requise');return load();
+      case '/api/favorites/list':
+      case '/api/favorites/set': {
+        if(!sess?.access_token)throw Error('Connexion requise');
+        const write=path.endsWith('/set');
+        if(write&&(!safeId(arg.id)||typeof arg.on!=='boolean'))throw Error('Favori invalide');
+        const rpc=write?'crm_shared_favorite_set':'crm_shared_favorites_list';
+        return http(`${config.supabase_url}/rest/v1/rpc/${rpc}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(write?{p_prospect_id:safeId(arg.id),p_on:arg.on}:{})});
+      }
       case '/api/prospect/add':return prospectSave(arg,true);
       case '/api/prospect/update':return prospectSave(arg,false);
       case '/api/prospect/delete':return {ok:await remove('prospects',arg.id)};
@@ -302,5 +313,19 @@
     download(new Blob([template.replace('__DATA_JSON__',safe)],{type:'text/html;charset=utf-8'}),`Partenariats_Eurasante_${localDay()}.html`);
   }
   async function inspectExcel(){throw Error('La prévisualisation Excel nécessite un moteur de parsing à porter sur Cloudflare. Aucun import n’a été lancé.');}
-  window.CRM_BRIDGE={initialise,request,exportICS,download,exportHTML,inspectExcel,localDay,read:()=>latest};
+  async function v6Read(table,params='select=*'){await initialise();return http(restUrl(table,params))}
+  async function v6Create(table,body){await initialise();return insert(table,body)}
+  async function v6Patch(table,id,body){await initialise();return update(table,id,body)}
+  // RPC transactionnelle réservée aux administrateurs inscrits dans crm_excel_admins.
+  async function v61Reset(scope,records,expected){
+    await initialise();
+    if(!sess?.access_token)throw Error('Connexion requise.');
+    if(!['prospects','projets'].includes(scope))throw Error('Périmètre non pris en charge.');
+    if(!Array.isArray(records)||records.length<1||records.length>5000)throw Error('Classeur invalide (1 à 5 000 lignes).');
+    return http(`${config.supabase_url}/rest/v1/rpc/crm_excel_reset`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({p_scope:scope,p_rows:records,p_expected:expected})
+    });
+  }
+  window.CRM_BRIDGE={initialise,request,exportICS,download,exportHTML,inspectExcel,localDay,read:()=>latest,v6Read,v6Create,v6Patch,v61Reset};
 })();
