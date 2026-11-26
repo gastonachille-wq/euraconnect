@@ -1,0 +1,18 @@
+/* Correctif bandeau: suppression reelle des elements historiques superflus */
+.top .v6-version,.top .v6-cluster-label,.top #v6Mine,.top #accountOpen{display:none!important}
+.top .v6-controls{flex:0 0 auto;gap:0}
+.top .v6-search-trigger{min-width:38px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:21px}
+.top .v6-search-trigger span,.top .v6-search-trigger kbd{display:none!important}
+.top .brand small{display:none!important}
+.top .nav{display:flex;align-items:center;gap:2px;min-width:0;flex:1;flex-wrap:nowrap}
+.top .nav-v64-item{padding:8px 9px!important;border-radius:8px;white-space:nowrap;font-size:13px}
+.top .nav-v64-item.active{background:#f4f5f6!important;color:#b82436!important;box-shadow:inset 0 -2px #c92336}
+.top .nav-v64-global-toggle{display:flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:transparent;font-size:13px;font-weight:650;padding:8px}
+.top .nav-v64-global-toggle .nav-v64-icon svg{width:18px;height:18px}
+.top .nav-v65-edit{padding:7px;border:0;background:transparent}
+.top .userbox{margin-left:0;gap:6px}
+.top .v6-account #v6AccountBtn{display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 11px}
+.top #syncInfo{display:inline-block!important;position:relative;min-width:10px}
+.top .v6-account-menu{z-index:600}
+@media(max-width:1350px){.top .nav-v64-item{padding:7px 6px!important;font-size:12px}.top .brand{max-width:155px}.top .nav{gap:0}}
+@media(max-width:1050px){.top .nav-v64-item span:last-child{display:none}.top .nav-v64-item{padding:8px!important}.top .nav-v64-global-toggle span:not(.nav-v64-icon){display:none}.top .v6-account #v6AccountBtn span{display:none}}

@@ -1,0 +1,13 @@
+/* Navigation personnalisable — EURASANTE CRM */
+.brand small,.brand .v6-version,.brand .cloud-badge,.v6-version{display:none!important}
+.top .nav{min-width:0;flex:1;gap:3px;overflow:visible!important}.top .nav>button{white-space:nowrap}.top .nav [data-v6sec].active{background:transparent!important;color:#b51d31!important;box-shadow:inset 0 -3px #b51d31;border-radius:0!important}
+.crm-nav-icon{display:inline-flex;width:19px;justify-content:center;font-size:17px;align-items:center}.nav-v64-panel .crm-nav-config-link{border-top:1px solid #e2e5ea;margin-top:4px;color:#b51d31;font-weight:700}
+.crm-nav-overlay[hidden]{display:none!important}.crm-nav-overlay{position:fixed;inset:0;background:#0b172a88;z-index:3100;display:flex;justify-content:center;align-items:center;padding:20px}.crm-nav-dialog{width:min(540px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 75px #10182844;padding:24px;color:#27323d}.crm-nav-dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.crm-nav-dialog-head h2{font-size:22px;margin:0}.crm-nav-dialog-head p{font-size:13px;color:#637083}.crm-nav-dialog-head button{border:0;background:transparent;cursor:pointer;font-size:20px}.crm-nav-rows{display:grid;gap:5px;margin-top:14px}.crm-nav-row{display:flex;align-items:center;gap:8px;padding:9px;border-radius:9px;background:#f6f7f9}.crm-nav-row-label{flex:1;font-size:14px;font-weight:600}.crm-nav-row-label>span{display:inline-block;width:24px;color:#566474}.crm-nav-row label{font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}.crm-nav-row button{border:1px solid #d6dce3;border-radius:6px;background:white;cursor:pointer;padding:4px 8px}.crm-nav-row button:disabled{opacity:.35}.crm-nav-dialog-actions{display:flex;justify-content:space-between;margin-top:15px}.crm-nav-dialog-actions button{border:1px solid #cfd4db;border-radius:9px;background:white;padding:10px 14px;cursor:pointer}.crm-nav-dialog-actions .crm-nav-primary{background:#b51d31;color:white;border-color:#b51d31}.crm-nav-feedback{font-size:12px;color:#526073;min-height:18px}
+@media(max-width:1050px){.top .nav{overflow-x:auto!important;scrollbar-width:thin}.nav-v64-global{position:sticky;right:0;background:white}}
+
+/* Navigation V6.1 stable */
+.top .nav .crm-nav-link{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap}
+.top .nav .crm-nav-link .crm-nav-label{display:inline!important;font-size:13px;font-weight:600}
+.top .nav .crm-nav-link.active{background:#f8eaed!important;color:#b51d31!important;box-shadow:inset 0 -3px #b51d31!important}
+.top .nav .nav-v64-panel .crm-nav-link{display:flex;width:100%}
+.top .brand small,.top .v6-version,.top .cloud-badge{display:none!important}

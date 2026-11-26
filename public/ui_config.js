@@ -22,7 +22,7 @@ window.APP_CONFIG = {
      ----------------------------------------------------------------------- */
   app: {
     browserTitle: "Eurasanté CRM — Multi-utilisateur",
-    brandHtml: 'Eura<span>Santé</span> CRM <small>Cloud</small>',
+    brandHtml: 'Eura<span>Santé</span> CRM',
     dashboardTitle: "Pilotage partenariats",
     dashboardSubtitle: "Base Supabase centralisée · Mac + Windows · multi-utilisateur",
     refreshSeconds: 60

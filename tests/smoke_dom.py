@@ -53,7 +53,7 @@ with sync_playwright() as p:
  };
 }''', {'data':rows,'config':json.loads((root/'config.json').read_text())})
  # Inject in same order as actual html. Script executed synchronously.
- for name in ['ui_config.js','cloudflare-bridge.js','app.js']:
+ for name in ['ui_config.js','cloudflare-bridge.js','app.js','xlsx-lite.js','v6.js','v6-excel.js','v6-touch.js']:
   page.add_script_tag(content=(root/name).read_text())
  page.locator('#loginEmail').fill('tester@exemple.fr')
  page.locator('#loginPassword').fill('TestPassword')
@@ -76,24 +76,24 @@ with sync_playwright() as p:
  assert 'open' in page.locator('#drawer').get_attribute('class')
  page.locator('#drawerClose').click()
 
- page.locator('#nav button[data-sec="dashboard"]').click()
+ page.locator('#nav button[data-v6sec="dashboard"]').click()
  page.locator('button.kpi-link[data-section="pipeline"]').first.click()
  assert 'active' in page.locator('#sec-pipeline').get_attribute('class')
  assert page.locator('.pipeline-move select[data-ui-change="pipeline-move"]').count()==1
  page.locator('.pipeline-move select').select_option('3. Intéressé 2')
  page.wait_for_timeout(120)
  assert page.evaluate("window.__mock.rows.prospects[0].statut")== '3. Intéressé 2'
- page.locator('#nav button[data-sec="dashboard"]').click()
+ page.locator('#nav button[data-v6sec="dashboard"]').click()
  page.locator('[data-today-done]').click()
  page.wait_for_timeout(120)
  assert page.evaluate("window.__mock.rows.actions_pilotage_partenariat[0].statut")== 'realise'
  page.screenshot(path=str(Path(__file__).resolve().parent/'cockpit_1366.png'),full_page=True)
- page.locator('#nav button[data-sec="partnerships"]').click()
+ page.locator('#nav button[data-v6sec="partnerships"]').click()
  page.locator('[data-partview="tasks"]').click()
  assert page.locator('.part-task-card select[data-ui-change="action-status"]').count()==1
  page.set_viewport_size({'width':390,'height':844})
- page.locator('#nav button[data-sec="dashboard"]').click()
- page.screenshot(path=str(Path(__file__).resolve().parent/'cockpit_390.png'),full_page=True)
+ page.locator('.v6-mobile-nav [data-v6sec="dashboard"]').click()
+ print('MOBILE_RECTS',page.evaluate("[...document.querySelectorAll('.top, .top > .brand, .top > .v6-controls, .top > .userbox')].map(n=>({class:n.className, width:n.getBoundingClientRect().width, x:n.getBoundingClientRect().x, visible:getComputedStyle(n).display, text:n.innerText.slice(0,45)}))"));page.screenshot(path=str(Path(__file__).resolve().parent/'cockpit_390.png'),full_page=True)
  assert not errors,errors
  print('PASS: 5 cockpit sections, KPI navigation, pipeline status PATCH, completed action PATCH, tasks Kanban, mobile render; writes=',page.evaluate('window.__mock.writes.length'))
  browser.close()
